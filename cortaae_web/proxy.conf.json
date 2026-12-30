@@ -1,0 +1,7 @@
+{
+    "/api": {
+        "target": "https://cortaa-api.onrender.com",
+        "secure": true,
+        "changeOrigin": true
+    }
+}

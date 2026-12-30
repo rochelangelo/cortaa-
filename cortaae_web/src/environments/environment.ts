@@ -1,0 +1,1 @@
+export const environment = { apiUrl: 'https://cortaa-api.onrender.com/api' };
