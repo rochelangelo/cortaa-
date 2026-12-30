@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "dist/cortaae-web/browser",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cortaa-api.onrender.com/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
