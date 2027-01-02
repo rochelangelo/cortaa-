@@ -60,26 +60,11 @@
     @if (erro()) { <p class="centro" role="alert">{{ erro() }}</p> }
   }
 
-  <!-- @case ('pix') {
-    <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span>Pagamento via Pix</span></header>
-    <div class="cartao">Valor da sua contribuição
-      <strong>{{ valorEscolhido() | currency:'BRL' }}</strong>
-      Você receberá {{ cotas() }} cotas no sorteio!
-    </div>
-    <div class="qr">QR Code de exemplo<br>(não pagar)</div>
-    <p class="centro">Recebedor: a definir</p>
-    <button class="btn" (click)="copiar()">{{ copiado() ? 'Código copiado ✓' : 'Copiar código Pix' }}</button>
-    <a class="btn" [routerLink]="[]" [queryParams]="{ tela: 'obrigado', valor: valorEscolhido() }"
-       (click)="paguei()">Já paguei</a>
-    <a class="btn btn--vazio" [routerLink]="[]">Voltar</a>
-  } -->
-
   @case ('obrigado') {
     <div class="selo">✓</div>
     <h1>Obrigado!</h1>
     <p class="centro"><b>Sua contribuição faz parte do nosso momento especial!</b></p>
     <div class="cartao"><strong>{{ cotas(valorEscolhido()) }} cotas</strong> aguardando confirmação</div>
-    <img class="enfeite" src="img/gravata.png" alt="">
     <a class="btn" [routerLink]="[]" [queryParams]="{ tela: 'ranking' }">Ver Ranking</a>
     <a class="btn btn--vazio" [routerLink]="[]" [queryParams]="{ tela: 'cotas' }">Minhas cotas</a>
   }
@@ -129,13 +114,11 @@
   @default {
     <div class="fundo-fixo" aria-hidden="true">
       <img src="img/floral-top-esq.png"  class="deco d1" alt="">
-      <img src="img/gravata.png"  class="deco d2" alt="">
-      <img src="img/sapato.png"   class="deco d3" alt="">
     </div>
 
     <div class="conteudo">
       <img class="foto" src="img/nos.png" alt="Rochel e Wanessa">
-      <img class="logo" src="img/logo.png" alt="Corta a Gravata">
+      <img class="logo" src="img/logo.png" alt="Cortaaê">
       <p class="centro">Corte a gravata ou compre o sapatinho!<br>Presenteando o casal, você concorre a um sorteio especial</p>
       <p class="centro"><b>Nossos presentes</b></p>
       <div class="presentes">
