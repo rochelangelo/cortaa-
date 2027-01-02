@@ -1,10 +1,23 @@
 @switch (tela()) {
   @case ('valor') {
     <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span>Valor Personalizado</span></header>
-    <img class="enfeite" src="img/presente.png" alt="">
-    <label class="centro" for="valor"><b>Digite o valor que deseja contribuir (R$):</b></label>
-    <input #campo id="valor" class="grande" type="number" inputmode="numeric" min="1" max="10000"
-           [value]="outroValor()" (input)="outroValor.set(+campo.value)">
+    <div id="fundo-presente">
+      <img src="img/floral-2.png" alt=""
+          style="position: absolute; left: 0; bottom: 0; width: 120px; opacity: .75;">
+
+      <img src="img/floral-3.png" alt=""
+          style="position: absolute; right: 0; bottom: -6px; width: 120px; transform: scaleX(-1); opacity: .75;">
+
+      <img id="enfeite" src="img/presente-3d-new.png" alt="Presente">
+    </div>
+    <label id="texto-valor"class="centro" for="valor"><b>Digite o valor que deseja contribuir:</b></label>
+    <label class="valor">
+      <span>R$</span>
+      <input #campo id="valor" class="input-valor" type="text" inputmode="numeric"
+            [value]="formatar(outroValor())" (input)="digitar(campo)"
+            [style.width.ch]="formatar(outroValor()).length">
+    </label>
+    
     <div class="cartao">
       @if (valorValido()) { Você ganhará <strong>{{ cotas(outroValor()) }} cotas</strong> para o sorteio! }
       @else { Informe um valor de 1 a 10.000. }
@@ -14,20 +27,38 @@
     <a class="btn btn--vazio" [routerLink]="[]">Voltar</a>
   }
 
-  <!-- @case ('dados') {
-    <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span>Seus dados</span></header>
-    <div class="cartao">{{ valorEscolhido() | currency:'BRL' }} · <strong>{{ cotas() }} cotas</strong></div>
-    <label>Nome*
-      <input #n autocomplete="name" [value]="nome()" (input)="nome.set(n.value)">
-    </label>
-    <label>Celular com DDD*
-      <input #c type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11"
-             [value]="celular()" (input)="celular.set(c.value.replace(naoDigito, ''))">
-    </label>
-    <label>Recado <textarea rows="3"></textarea></label>
-    <button class="btn" [disabled]="!dadosValidos()" [routerLink]="[]"
-            [queryParams]="{ tela: 'pix', valor: valorEscolhido() }">Gerar Pix</button>
-  } -->
+  @case ('dados') {
+    <header class="topo"><a [routerLink]="[]" (click)="limpar()" aria-label="Voltar">←</a><span>{{ corte() ? 'Pagamento via Pix' : 'Seus dados' }}</span></header>
+
+    <div class="cartao">R$ {{ formatar(valorEscolhido()) }}<strong>{{ cotas(valorEscolhido()) }} cotas</strong></div>
+
+    @if (corte(); as c) {
+      @if (c.valor === valorEscolhido()) {
+        <img [src]="c.qr" alt="QR Code Pix" width="220" height="220" style="align-self: center">
+        <button class="btn" type="button" (click)="copiar(c.pix)">{{ copiado() ? 'Código copiado ✓' : 'Copiar código Pix' }}</button>
+        <button class="btn" type="button" (click)="paguei(c.id)">Já paguei</button>
+        <button class="btn btn--vazio" type="button" (click)="limpar()">Voltar</button>
+      }
+    }
+
+    @if (corte()?.valor !== valorEscolhido()) {
+      <label>Nome*
+        <input class="input-dados" #n autocomplete="name" [value]="nome()" (input)="nome.set(n.value)">
+      </label>
+      <label>Celular*
+        <input class="input-dados" #c type="tel" inputmode="numeric" autocomplete="tel-national"
+              placeholder="(99) 99999-9999" [value]="formatarCelular(celular())" (input)="digitarCelular(c)">
+      </label>
+      <label>Recado
+        <textarea class="input-dados" #r rows="3" [value]="recado()" (input)="recado.set(r.value)"></textarea>
+      </label>
+      <button class="btn" type="button" [disabled]="!dadosValidos() || enviando()" (click)="gerarPix()">
+        {{ enviando() ? 'Gerando…' : 'Gerar Pix' }}
+      </button>
+    }
+
+    @if (erro()) { <p class="centro" role="alert">{{ erro() }}</p> }
+  }
 
   <!-- @case ('pix') {
     <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span>Pagamento via Pix</span></header>
@@ -43,60 +74,88 @@
     <a class="btn btn--vazio" [routerLink]="[]">Voltar</a>
   } -->
 
-  <!-- @case ('obrigado') {
+  @case ('obrigado') {
     <div class="selo">✓</div>
     <h1>Obrigado!</h1>
     <p class="centro"><b>Sua contribuição faz parte do nosso momento especial!</b></p>
-    <div class="cartao"><strong>{{ cotas() }} cotas</strong> aguardando confirmação</div>
+    <div class="cartao"><strong>{{ cotas(valorEscolhido()) }} cotas</strong> aguardando confirmação</div>
     <img class="enfeite" src="img/gravata.png" alt="">
     <a class="btn" [routerLink]="[]" [queryParams]="{ tela: 'ranking' }">Ver Ranking</a>
     <a class="btn btn--vazio" [routerLink]="[]" [queryParams]="{ tela: 'cotas' }">Minhas cotas</a>
-  } -->
+  }
 
   @case ('ranking') {
     <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span></span></header>
     <div class="icone">🏆</div>
     <h1>Ranking</h1>
-    <!-- <ol class="lista">
-      @for (r of ranking; track r.nome) {
-        <li [class.primeiro]="$first">
-          <b>{{ $index + 1 }}º</b>
-          <span>{{ r.nome }}<small>{{ r.cotas }} {{ r.cotas === 1 ? 'cota' : 'cotas' }}</small></span>
-        </li>
+    <ol class="lista">
+      @for (r of ranking.value(); track r.posicao) {
+        <li [class.primeiro]="r.posicao === 1"><b>{{ r.posicao }}º</b> <span>{{ r.nome }}</span></li>
+      } @empty {
+        <li>Ainda não há participantes.</li>
       }
-    </ol> -->
+    </ol>
     <p class="centro">Obrigado por fazer parte desse momento!</p>
   }
 
   @case ('cotas') {
-    <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span></span></header>
+    <header class="topo"><a [routerLink]="[]" aria-label="Voltar">←</a><span>Minhas Cotas</span></header>
     <div class="icone">🎟️</div>
-    <h1 class="simples">Minhas Cotas</h1>
-    <div class="cartao">Você possui <strong>{{ minhas() }} cotas</strong></div>
-    <p class="centro">Cada cota aumenta suas chances de ganhar no nosso sorteio especial!</p>
-    <button class="btn">Atualizar</button>
+
+    @if (minhasCotas.isLoading()) {
+      <p class="centro" role="status">Carregando…</p>
+    } @else if (minhasCotas.error()) {
+      <p class="centro" role="alert">Não foi possível carregar.</p>
+    } @else {
+      @for (m of minhasCotas.value(); track m.id) {
+        <div class="cartao">
+          <strong>{{ cotas(m.valor) }} cotas</strong>
+          R$ {{ formatar(m.valor) }}
+          @if (m.api) {
+            <span>{{ m.api.status }}</span>
+            @if (m.api.numeros.length) { <span>Números: {{ m.api.numeros.join(', ') }}</span> }
+          } @else {
+            <span>Status indisponível no momento</span>
+          }
+        </div>
+      } @empty {
+        <p class="centro">Você ainda não escolheu um presente neste celular.</p>
+      }
+    }
+
+    <button class="btn" type="button" (click)="minhasCotas.reload()">Atualizar</button>
   }
 
   @default {
-    <img class="foto" src="img/nos.png" alt="Rochel e Wanessa">
-    <img class="logo" src="img/logo.png" alt="Corta a Gravata">
-    <p class="centro">Corte a gravata, faça sua contribuição e concorra a um sorteio especial!</p>
-    <p class="centro"><b>Nossos presentes</b></p>
-    <div class="presentes">
-      @for (p of presentes(); track p.valor) {
-        <a [routerLink]="[]" [queryParams]="{ tela: 'dados', valor: p.valor }">
-          <span>🎁</span>{{ p.titulo }}<b>R$ {{ p.valor }}</b><small>+ {{ cotas(p.valor) }} {{ cotas(p.valor) === 1 ? 'cota' : 'cotas' }}</small>
-        </a>
-      }
+    <div class="fundo-fixo" aria-hidden="true">
+      <img src="img/floral-top-esq.png"  class="deco d1" alt="">
+      <img src="img/gravata.png"  class="deco d2" alt="">
+      <img src="img/sapato.png"   class="deco d3" alt="">
     </div>
-    <a class="btn" [routerLink]="[]" [queryParams]="{ tela: 'valor' }">✎ Escolher outro valor</a>
-    <nav class="links">
-      <a [routerLink]="[]" [queryParams]="{ tela: 'ranking' }">Ranking</a>
-      <a [routerLink]="[]" [queryParams]="{ tela: 'cotas' }">Minhas cotas</a>
-    </nav>
+
+    <div class="conteudo">
+      <img class="foto" src="img/nos.png" alt="Rochel e Wanessa">
+      <img class="logo" src="img/logo.png" alt="Corta a Gravata">
+      <p class="centro">Corte a gravata ou compre o sapatinho!<br>Presenteando o casal, você concorre a um sorteio especial</p>
+      <p class="centro"><b>Nossos presentes</b></p>
+      <div class="presentes">
+        @for (p of presentes(); track p.valor) {
+          <a [routerLink]="[]" [queryParams]="{ tela: 'dados', valor: p.valor }">
+            <span><img class="presente-icon" src="img/presente.png" alt="presente"></span>{{ p.titulo }}<b>R$ {{ p.valor }}</b><small>+ {{ cotas(p.valor) }} {{ cotas(p.valor) === 1 ? 'cota' : 'cotas' }}</small>
+          </a>
+        }
+      </div>
+      <a class="btn" [routerLink]="[]" [queryParams]="{ tela: 'valor' }">Valor Personalizado</a>
+      <nav class="links">
+        <a [routerLink]="[]" [queryParams]="{ tela: 'ranking' }">Ranking</a>
+        <a [routerLink]="[]" [queryParams]="{ tela: 'cotas' }">Minhas cotas</a>
+      </nav>
+    </div>
   }
 }
 
 <footer class="rodape">
-  <img src="img/flor-esq.png" alt=""><span>♡</span><img src="img/flor-dir.png" alt="">
+  <img class="flor flor-esq" src="img/floral-1.png" alt="">
+  <a href="https://www.instagram.com/rochelangelo.dev/" target="_blank" rel="noopener noreferrer"><p>&copy; {{ ano }} RochelAngelo.DEV</p></a>
+  <img class="flor flor-dir" src="img/floral-1.png" alt="">
 </footer>

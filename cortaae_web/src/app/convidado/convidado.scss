@@ -1,12 +1,50 @@
+.fundo-fixo {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.conteudo {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+.fundo-fixo .deco {
+  position: absolute;
+  width: clamp(60px, 14vw, 160px);
+  height: auto;
+  opacity: .35;
+}
+
+.fundo-fixo .d1 { 
+  top: -1%;
+  left: -1%;
+  width: 45%;
+}
+.fundo-fixo .d2 { top: 12%;    right: 4%; transform: rotate(12deg); }
+.fundo-fixo .d3 { bottom: 10%; left: 5%;  transform: rotate(8deg); }
+.fundo-fixo .d4 {
+  bottom: 0%;
+  right: 2%;
+  width: 35%;
+  transform: rotate(-180deg);
+}
+
 .foto {
   display: block;
   width: calc(100% + 58px);
   max-width: none;
-  margin: -12px -30px -10dvh;
+  margin: -12px -30px 0dvh;
   max-height: 75dvh;
   object-fit: cover;
   object-position: center top;
   mask-image: linear-gradient(#000 55%, transparent);
+  position: relative;
+  z-index: 98;
 }
 
 .logo {
@@ -14,11 +52,17 @@
   align-self: center;
   margin-top: clamp(-90px, -18vw, -48px);
   position: relative;
-  z-index: 1;
+  z-index: 99;
+}
+
+.presente-icon {
+  width: 40%;
+  align-self: center;
 }
 
 .presentes {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 12px 0 18px 0;
   a {
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px;
     padding: 12px 4px; border-radius: 16px; background: var(--areia);
@@ -28,7 +72,7 @@
   b { font-size: 16px; }
 }
 .links { display: flex; justify-content: center; gap: 24px; a { padding: 12px; color: var(--marrom); font-weight: 600; } }
-.grande { text-align: center; font-size: 28px; font-weight: 700; }
+
 .qr {
   align-self: center; display: grid; place-items: center; width: 200px; height: 200px;
   border: 3px dashed var(--marrom); border-radius: 16px; background: #fff; text-align: center;
@@ -36,4 +80,104 @@
 .selo {
   align-self: center; display: grid; place-items: center; width: 88px; height: 88px; margin-top: 24px;
   border-radius: 50%; background: var(--marrom); color: var(--creme); font-size: 48px;
+}
+
+#fundo-presente {
+  position: relative;
+  width: 240px;
+  margin: 0 auto;
+}
+#enfeite{
+  position: relative;
+  display: block;
+  width: 140px;
+  margin: 0 auto;
+}
+
+#flores-presente{
+  width: 60%;
+  align-self: center;
+}
+
+#texto-valor {
+  margin: 24px 0 12px 0;
+  width: 70%;
+  align-self: center;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.valor {
+  margin-top: 24px;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #5a2e1c;
+  border-radius: 16px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  height: 3.2rem;
+}
+
+.valor span {
+  margin: 0;
+}
+
+.input-dados {
+  border: 1 !important;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.input-valor {
+  field-sizing: content;
+  width: auto !important;
+  min-width: 2ch;
+  max-width: 8ch;
+  border: 0 !important;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.valor:focus-within {
+  border-width: 2px;
+}
+
+.rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+
+  p {
+    margin: 0 0 4px;
+    text-align: center;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .flor {
+    width: clamp(60px, 22%, 90px);
+    height: auto;
+    opacity: .75;
+  }
+
+  .flor-esq {
+    transform: rotate(-90deg);
+  }
+
+  .flor-dir {
+    transform: rotateY(180deg) rotateX(180deg);
+  }
 }
