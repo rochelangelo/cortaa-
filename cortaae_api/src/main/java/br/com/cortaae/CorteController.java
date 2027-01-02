@@ -24,10 +24,12 @@ public class CorteController {
 
     private final Cortes repo;
     private final Eventos eventos;
+    private final Cotas cotas;
 
-    CorteController(Cortes repo, Eventos eventos) {
+    CorteController(Cortes repo, Eventos eventos, Cotas cotas) {
         this.repo = repo;
         this.eventos = eventos;
+        this.cotas = cotas;
     }
 
     @PostMapping("/eventos/{slug}/cortes")
@@ -46,13 +48,15 @@ public class CorteController {
     }
 
     @PostMapping("/cortes/{id}/paguei")
+    @org.springframework.transaction.annotation.Transactional
     void paguei(@PathVariable String id) {
         var corte = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        if (corte.status == Corte.Status.PENDENTE) {
-            corte.status= Corte.Status.INFORMADA;
-            repo.save(corte);
-        }
+        if (corte.status == Corte.Status.PENDENTE) return;
+
+        eventos.travar(corte.evento);
+        corte.status = Corte.Status.INFORMADA;
+        cotas.ajustar(corte);
     }
 
     @GetMapping("/cortes/{id}")

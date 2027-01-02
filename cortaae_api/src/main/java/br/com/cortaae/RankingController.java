@@ -25,10 +25,12 @@ public class RankingController {
     private final Cortes repo;
     private final Eventos eventos;
     private final BCryptPasswordEncoder hash = new BCryptPasswordEncoder();
+    private final Cotas cotas;
 
-    RankingController(Cortes repo, Eventos eventos) {
+    RankingController(Cortes repo, Eventos eventos, Cotas cotas) {
         this.repo = repo;
         this.eventos = eventos;
+        this.cotas = cotas;
     }
 
     @GetMapping("/ranking")
@@ -65,29 +67,8 @@ public class RankingController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (corte.status == Corte.Status.CONFIRMADA) return corte.numeros;
 
-        var e = eventos.findById(slug).orElseThrow();
-        int total = e.quantidadeCotas == null ? 1000 : e.quantidadeCotas;
-
-        var usados = new HashSet<Integer>();
-        var pago = corte.valor;
-        int jaTem = 0;
-        for (var x : repo.findAll()) {
-            if (!x.evento.equals(slug) || x.status != Corte.Status.CONFIRMADA) continue;
-            usados.addAll(x.numeros);
-            if (Objects.equals(x.telefone, corte.telefone)) {
-                pago = pago.add(x.valor);
-                jaTem += x.numeros.size();
-            }
-        }
-        var livres = new ArrayList<Integer>();
-        for (int i = 1; i <= total; i++) if (!usados.contains(i)) livres.add(i);
-        Collections.shuffle(livres, new java.security.SecureRandom());
-
-        int novas = pago.divideToIntegralValue(e.valorCota).intValue() - jaTem;
-        corte.numeros = new ArrayList<>(livres.subList(0, Math.max(0, Math.min(novas, livres.size()))));
-        corte.cotasEsgotadas = corte.numeros.size() < novas;
         corte.status = Corte.Status.CONFIRMADA;
-        repo.save(corte);
+        cotas.ajustar(corte);
         return corte.numeros;
     }
 
@@ -107,15 +88,18 @@ public class RankingController {
     }
 
     @PostMapping("/admin/cortes/{id}/rejeitar")
+    @org.springframework.transaction.annotation.Transactional
     public void rejeitar(@PathVariable String slug, @PathVariable String id,
                         @RequestHeader("X-Senha") String senha) {
         exigir(slug, senha);
+        eventos.travar(slug);
         var c = repo.findById(id).filter(x -> x.evento.equals(slug))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (c.status == Corte.Status.CONFIRMADA)
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         c.status = Corte.Status.REJEITADA;
-        repo.save(c);
+        c.numeros.clear();
+        cotas.ajustar(c);
     }
 
     @GetMapping("/cotas-restantes")
